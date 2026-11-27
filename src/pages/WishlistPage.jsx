@@ -26,6 +26,15 @@ function Tags({ item }) {
   );
 }
 
+function Photo({ item }) {
+  if (!item.image) return null;
+  return (
+    <span className="block -mx-5 -mt-6 mb-4 bg-white border-b border-[#E2D7C3]">
+      <img src={item.image} alt="" loading="lazy" className="mx-auto h-48 w-full object-contain p-3" />
+    </span>
+  );
+}
+
 function Title({ item }) {
   return (
     <>
@@ -45,11 +54,14 @@ function Item({ item }) {
           href={item.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="band-card flex flex-col sm:flex-row gap-3 p-5 pt-6 active:scale-[0.99]"
+          className="band-card block p-5 pt-6 active:scale-[0.99]"
         >
+          <Photo item={item} />
+          <span className="flex flex-col sm:flex-row gap-3">
           <span className="flex-1 min-w-0"><Title item={item} /></span>
           <span className="band-pill shrink-0 self-start sm:self-center">
             {hostOf(item.link)} <ExternalLink className="h-4 w-4" />
+          </span>
           </span>
         </a>
       </li>
