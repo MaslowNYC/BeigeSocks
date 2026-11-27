@@ -5,6 +5,7 @@ import MainLayout from '@/layouts/MainLayout';
 import HomePage from '@/pages/HomePage';
 import TripsPage from '@/pages/TripsPage';
 import TripsSpacePage from '@/pages/TripsSpacePage';
+import WishlistPage from '@/pages/WishlistPage';
 import WorkbenchPage from '@/pages/WorkbenchPage';
 import WorkbenchSpacePage from '@/pages/WorkbenchSpacePage';
 import { Toaster } from '@/components/ui/toaster';
@@ -18,6 +19,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path='trips' element={<TripsPage />} />
           <Route path='trips/:token' element={<TripsSpacePage />} />
+          <Route path='wishlist' element={<WishlistPage />} />
           <Route path='workbench' element={<WorkbenchPage />} />
           <Route path='workbench/:token' element={<WorkbenchSpacePage />} />
         </Route>
