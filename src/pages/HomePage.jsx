@@ -1,6 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
+import FlipTiles from '@/components/FlipTiles';
 
 const TILES = [
   { src: '/Socks.JPG', alt: 'Cream socks with little faces' },
@@ -22,8 +23,9 @@ function HomePage() {
         <meta name="description" content="Socks, a snail, and a pigeon who plays ball." />
       </Helmet>
 
-      <div className="h-[100dvh] w-screen bg-[#F6F1E7] p-4 sm:p-6">
-        <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-4 sm:gap-6">
+      <FlipTiles />
+      <div className="relative z-10 h-[100dvh] w-screen p-6 sm:p-12">
+        <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-6 sm:gap-12">
           {TILES.map((tile) => {
             const image = (
               <img
