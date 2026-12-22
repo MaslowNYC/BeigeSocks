@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 
 // A field of small tiles behind the home page photos. When the pointer (or a
-// finger) passes near a tile, it flips over to show the sweatband stripe, then
+// finger) passes over a tile, it flips over to show the sweatband stripe, then
 // flips back a moment later. A few tiles also flip on their own now and then,
 // so phones see it without touching. Turned off for "reduce motion".
 
 const TILE = 17; // px, including the gap
 const GAP = 2;
-const RADIUS = 70; // how close the pointer has to come
 const HOLD_MS = 360; // how long a tile stays flipped
 const SPEED = 7; // flip-open speed, radians per second
 const CLOSE_SPEED = SPEED / 0.4; // flipping back takes 60% less time
@@ -80,22 +79,31 @@ function FlipTiles() {
       }
     };
 
-    const flipAt = (px, py, now) => {
-      const c0 = Math.max(0, Math.floor((px - RADIUS) / TILE));
-      const c1 = Math.min(cols - 1, Math.floor((px + RADIUS) / TILE));
-      const r0 = Math.max(0, Math.floor((py - RADIUS) / TILE));
-      const r1 = Math.min(rows - 1, Math.floor((py + RADIUS) / TILE));
-      for (let r = r0; r <= r1; r += 1) {
-        for (let c = c0; c <= c1; c += 1) {
-          const dx = c * TILE + TILE / 2 - px;
-          const dy = r * TILE + TILE / 2 - py;
-          if (dx * dx + dy * dy <= RADIUS * RADIUS) {
-            const t = tiles[r * cols + c];
-            t.target = Math.PI;
-            t.until = now + HOLD_MS;
-          }
+    // Flip only the tile under the pointer. Fast moves skip over tiles, so
+    // walk the line from the last position and flip every tile along it.
+    let lastX = null;
+    let lastY = null;
+
+    const flipOne = (px, py, now) => {
+      const c = Math.floor(px / TILE);
+      const r = Math.floor(py / TILE);
+      if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+      const t = tiles[r * cols + c];
+      t.target = Math.PI;
+      t.until = now + HOLD_MS;
+    };
+
+    const flipAt = (px, py, now, isDown) => {
+      if (lastX === null || isDown) {
+        flipOne(px, py, now);
+      } else {
+        const steps = Math.max(1, Math.ceil(Math.hypot(px - lastX, py - lastY) / (TILE / 2)));
+        for (let i = 1; i <= steps; i += 1) {
+          flipOne(lastX + ((px - lastX) * i) / steps, lastY + ((py - lastY) * i) / steps, now);
         }
       }
+      lastX = px;
+      lastY = py;
       start();
     };
 
@@ -129,7 +137,7 @@ function FlipTiles() {
       }
     };
 
-    const onMove = (e) => flipAt(e.clientX, e.clientY, performance.now());
+    const onMove = (e) => flipAt(e.clientX, e.clientY, performance.now(), e.type === 'pointerdown');
     const onVisibility = () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
