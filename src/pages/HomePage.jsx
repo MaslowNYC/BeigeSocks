@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 import FlipTiles from '@/components/FlipTiles';
 
 const TILES = [
-  { src: '/Socks.JPG', alt: 'Cream socks with little faces' },
-  { src: '/Socks1.JPG', alt: 'Yellow socks with sleepy eyes' },
   { src: '/Snail.JPG', alt: 'Snail wearing a sweatband' },
   {
     src: '/Pigeon.JPG',
@@ -20,12 +18,12 @@ function HomePage() {
     <>
       <Helmet>
         <title>BeigeSocks</title>
-        <meta name="description" content="Socks, a snail, and a pigeon who plays ball." />
+        <meta name="description" content="A snail and a pigeon who plays ball." />
       </Helmet>
 
       <FlipTiles />
       <div className="relative z-10 h-[100dvh] w-screen p-6 sm:p-12">
-        <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-6 sm:gap-12">
+        <div className="grid h-full w-full grid-cols-1 grid-rows-2 sm:grid-cols-2 sm:grid-rows-1 gap-6 sm:gap-12">
           {TILES.map((tile) => {
             const image = (
               <img
