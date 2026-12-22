@@ -5,11 +5,12 @@ import React, { useEffect, useRef } from 'react';
 // flips back a moment later. A few tiles also flip on their own now and then,
 // so phones see it without touching. Turned off for "reduce motion".
 
-const TILE = 34; // px, including the gap
-const GAP = 4;
+const TILE = 17; // px, including the gap
+const GAP = 2;
 const RADIUS = 70; // how close the pointer has to come
-const HOLD_MS = 900; // how long a tile stays flipped
-const SPEED = 7; // flip speed, radians per second
+const HOLD_MS = 360; // how long a tile stays flipped
+const SPEED = 7; // flip-open speed, radians per second
+const CLOSE_SPEED = SPEED / 0.4; // flipping back takes 60% less time
 
 const SOCK = '#EEE4D2';
 const CREAM = '#FFFBF3';
@@ -21,7 +22,7 @@ function drawTile(ctx, x, y, size, angle) {
   const w = Math.max(size * scale, 0.5);
   const left = x + (size - w) / 2;
   const showBack = angle > Math.PI / 2;
-  const r = Math.min(5, w / 2);
+  const r = Math.min(2.5, w / 2);
 
   ctx.save();
   ctx.beginPath();
@@ -112,10 +113,9 @@ function FlipTiles() {
       for (const t of tiles) {
         if (t.target === Math.PI && now > t.until) t.target = 0;
         if (t.angle !== t.target) {
-          const step = SPEED * dt;
           t.angle = t.angle < t.target
-            ? Math.min(t.target, t.angle + step)
-            : Math.max(t.target, t.angle - step);
+            ? Math.min(t.target, t.angle + SPEED * dt)
+            : Math.max(t.target, t.angle - CLOSE_SPEED * dt);
         }
       }
       draw();
