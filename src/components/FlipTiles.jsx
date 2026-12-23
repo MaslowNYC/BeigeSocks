@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
-// A field of small tiles behind the home page photos. When the pointer (or a
-// finger) passes over a tile, it flips over to show the sweatband stripe, then
+// A field of small tiles behind the home page photos. In etch mode (the home
+// page) a tile flipped by the pointer stays flipped, like an Etch A Sketch,
+// until something dispatches the "beigesocks:shake" event. Otherwise, when the
+// pointer (or a finger) passes over a tile, it flips over to show the sweatband stripe, then
 // flips back a moment later. A few tiles also flip on their own now and then,
 // so phones see it without touching. Turned off for "reduce motion".
 
@@ -40,7 +42,9 @@ function drawTile(ctx, x, y, size, angle) {
   ctx.restore();
 }
 
-function FlipTiles() {
+export const SHAKE_EVENT = 'beigesocks:shake';
+
+function FlipTiles({ etch = false }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -90,7 +94,7 @@ function FlipTiles() {
       if (c < 0 || r < 0 || c >= cols || r >= rows) return;
       const t = tiles[r * cols + c];
       t.target = Math.PI;
-      t.until = now + HOLD_MS;
+      t.until = etch ? Infinity : now + HOLD_MS;
     };
 
     const flipAt = (px, py, now, isDown) => {
@@ -111,7 +115,7 @@ function FlipTiles() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      if (now > nextIdle && tiles.length) {
+      if (!etch && now > nextIdle && tiles.length) {
         const t = tiles[Math.floor(Math.random() * tiles.length)];
         t.target = Math.PI;
         t.until = now + HOLD_MS;
@@ -137,6 +141,16 @@ function FlipTiles() {
       }
     };
 
+    const onShake = () => {
+      for (const t of tiles) {
+        t.target = 0;
+        t.until = 0;
+      }
+      lastX = null;
+      lastY = null;
+      start();
+    };
+
     const onMove = (e) => flipAt(e.clientX, e.clientY, performance.now(), e.type === 'pointerdown');
     const onVisibility = () => {
       if (document.hidden) {
@@ -153,6 +167,7 @@ function FlipTiles() {
       window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerdown', onMove, { passive: true });
       document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener(SHAKE_EVENT, onShake);
       start();
     }
 
@@ -162,8 +177,9 @@ function FlipTiles() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onMove);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(SHAKE_EVENT, onShake);
     };
-  }, []);
+  }, [etch]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0" />;
 }

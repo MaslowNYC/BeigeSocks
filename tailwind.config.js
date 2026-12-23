@@ -63,6 +63,14 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
+        'etch-shake': {
+          '0%, 100%': { transform: 'translate(0, 0) rotate(0)' },
+          '15%': { transform: 'translate(-14px, 4px) rotate(-1deg)' },
+          '30%': { transform: 'translate(12px, -6px) rotate(1deg)' },
+          '45%': { transform: 'translate(-10px, 6px) rotate(-0.6deg)' },
+          '60%': { transform: 'translate(8px, -3px) rotate(0.5deg)' },
+          '80%': { transform: 'translate(-4px, 2px) rotate(-0.2deg)' },
+        },
         'accordion-down': {
           from: { height: '0' },
           to: { height: 'var(--radix-accordion-content-height)' },
@@ -97,6 +105,7 @@ module.exports = {
         },
       },
       animation: {
+        'etch-shake': 'etch-shake 0.6s ease-in-out',
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.3s ease-out',
